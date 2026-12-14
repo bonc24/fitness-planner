@@ -1,4 +1,5 @@
-// Small dependency-free confetti burst on a full-screen canvas.
+// Small dependency-free confetti burst on a full-screen canvas, with a haptic buzz.
+import { celebrateHaptic } from './haptics';
 const COLORS = ['#2f5d50', '#1f8a68', '#3b7bbf', '#d0572e', '#c49a00', '#c0407a', '#7a5cc8', '#f2b45a'];
 
 export function confetti(from?: Element | null) {
@@ -44,5 +45,5 @@ export function confetti(from?: Element | null) {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  navigator.vibrate?.(15);
+  celebrateHaptic();
 }
