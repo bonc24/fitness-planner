@@ -25,13 +25,14 @@ export function Sheet({ title, onClose, children, footer, still }: {
   );
 }
 
-export function Check({ checked, onChange, label, disabled }: {
-  checked: boolean; onChange: () => void; label: string; disabled?: boolean;
+export function Check({ checked, onChange, label, disabled, celebrate = true }: {
+  checked: boolean; onChange: (el: HTMLButtonElement) => void; label: string; disabled?: boolean;
+  celebrate?: boolean; // confetti when ticked
 }) {
   return (
     <button className={'check' + (checked ? ' on' : '')} role="checkbox" aria-checked={checked}
       aria-label={label} disabled={disabled}
-      onClick={(e) => { if (!checked) confetti(e.currentTarget); onChange(); }}>
+      onClick={(e) => { if (!checked && celebrate) confetti(e.currentTarget); onChange(e.currentTarget); }}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" /></svg>
     </button>
   );

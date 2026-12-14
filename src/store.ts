@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addDays, dayIndex } from './dates';
+import { FS101_WEEK1 } from './program';
 import { defaultMilestones, half05, seedState, START, templateWeek, testItems, uid, weightTitle, WEEKS } from './seed';
 import type { Item, Milestone, State, TestDef, TestResult, Video } from './types';
 
@@ -41,12 +42,20 @@ export function migrate(input: State): State {
     if (wt) { s.tests = s.tests.filter((t) => t !== wt); s.results = s.results.filter((r) => r.testId !== wt.id); }
     s.version = 2;
   }
+  if (s.version === 2) {
+    // Add Functional Strength 101 Week 1 exercises to those lift days, unless you've already added some.
+    s.items = s.items.map((i) => {
+      const label = i.kind === 'lift' ? i.title.match(/W\d+ D\d+/)?.[0] : undefined;
+      return label && FS101_WEEK1[label] && !i.exercises?.length ? { ...i, exercises: FS101_WEEK1[label]() } : i;
+    });
+    s.version = 3;
+  }
   return s as State;
 }
 
 export function isState(s: unknown): s is State {
   const x = s as Omit<State, 'version'> & { version: number };
-  return !!x && (x.version === 1 || x.version === 2) && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
+  return !!x && [1, 2, 3].includes(x.version) && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
     Array.isArray(x.tests) && Array.isArray(x.results) && Array.isArray(x.milestones) &&
     typeof x.startDate === 'string';
 }

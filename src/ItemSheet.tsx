@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { confetti } from './confetti';
 import { addDays, DAY_SHORT, dayIndex, longDate, shortDate, timeRange } from './dates';
+import { ExerciseChecklist, ExerciseEditor } from './Exercises';
 import { FunPickSheet } from './FunPickSheet';
 import { canPlace, type Store } from './store';
 import { KIND_LABEL, type Item, type Kind } from './types';
 import { Sheet, Toggle } from './ui';
 
 const KINDS = Object.keys(KIND_LABEL) as Kind[];
+
+const linkify = (text: string) => text.split(/(https?:\/\/\S+)/g).map((part, i) =>
+  /^https?:\/\//.test(part) ? <a key={i} href={part} target="_blank" rel="noreferrer">{part.includes('youtube') ? 'Watch the video ↗' : 'Open link ↗'}</a> : part);
 type Draft = Omit<Item, 'id' | 'order'>;
 const toDraft = (i: Item): Draft => (({ id: _i, order: _o, ...rest }) => rest)(i);
 
@@ -58,7 +62,8 @@ function ItemView({ still, store, item, onClose, onEdit, onHiit, onPickFun }: {
           <div><dt>Calories</dt><dd>{item.calories != null ? `${item.calories} cal` : <span className="muted">Not logged</span>}</dd></div>
         </dl>
 
-        {item.notes && <p className="view-notes">{item.notes}</p>}
+        <ExerciseChecklist store={store} item={item} />
+        {item.notes && <p className="view-notes">{linkify(item.notes)}</p>}
         {item.link && /^https?:\/\//.test(item.link) && (
           <a className="btn wide link-btn" href={item.link} target="_blank" rel="noreferrer">Open link ↗</a>
         )}
@@ -94,7 +99,9 @@ function ItemEdit({ still, store, toast, item, date, onDone, onClose }: {
     const clean: Draft = {
       ...d, title: d.title.trim(), notes: d.notes?.trim() || undefined, link: d.link?.trim() || undefined,
       startTime: d.startTime || undefined, endTime: d.endTime || undefined, calories: calories != null ? Math.round(calories) : undefined,
+      exercises: d.exercises?.filter((e) => e.name.trim()).map((e) => ({ ...e, name: e.name.trim() })),
     };
+    if (!clean.exercises?.length) clean.exercises = undefined;
     if (item) {
       if (clean.date !== item.date) store.moveItem(item.id, clean.date);
       store.updateItem(item.id, clean);
@@ -173,6 +180,8 @@ function ItemEdit({ still, store, toast, item, date, onDone, onClose }: {
         </div>
         {problem && <p className="warn">{problem}</p>}
       </div>
+
+      <ExerciseEditor value={d.exercises ?? []} onChange={(exercises) => set({ exercises })} />
 
       <label className="field">
         <span>Notes</span>

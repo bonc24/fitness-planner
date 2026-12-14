@@ -2,6 +2,18 @@ export type Kind =
   | 'lift' | 'cardio' | 'hiit' | 'badminton' | 'soulcycle'
   | 'fun' | 'test' | 'race' | 'other';
 
+export interface Exercise {
+  id: string;
+  name: string;
+  sets?: number;
+  reps?: string; // '8 reps', '20 sec'
+  intensity?: string; // '@6–8' (RPE)
+  warmup?: boolean;
+  superset?: string; // exercises sharing a label are done back to back
+  weight?: string; // what you used, e.g. '25 lb'
+  done?: boolean;
+}
+
 export interface Item {
   id: string;
   date: string; // YYYY-MM-DD
@@ -13,6 +25,7 @@ export interface Item {
   startTime?: string; // 'HH:MM', 24h
   endTime?: string;
   calories?: number;
+  exercises?: Exercise[];
   done: boolean;
   optional?: boolean;
   fixed?: boolean; // locked to its day (can't be dragged)
@@ -60,7 +73,7 @@ export interface Video {
 }
 
 export interface State {
-  version: 2;
+  version: 3;
   startDate: string;
   weeks: number;
   items: Item[];

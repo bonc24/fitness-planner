@@ -1,15 +1,17 @@
 import { addDays } from './dates';
 import type { Item, Kind, Milestone, State, TestDef, Video } from './types';
 
-export const uid = () =>
-  (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36));
+import { uid } from './id';
+import { FS101_VIDEO, FS101_WEEK1 } from './program';
+export { uid };
 
 export const START = '2026-12-28'; // week of Fri Jan 1, 2027
 const PLAN_START = '2027-01-04'; // first week of the January–March plan
 export const WEEKS = 53; // through Sun Jan 2, 2028
 const LIFT_LINK = 'https://www.boostcamp.app/coaches/justina-ercole/functional-strength-101';
 const LIFT_NOTE =
-  'Functional Strength 101 (Justina Ercole, Boostcamp): do the next day in order. About 45 min plus warm-up. Leave about 2 good reps in the tank; when every set hits the top of the rep range, go up next time.';
+  'Functional Strength 101 (Justina Ercole, Boostcamp): do the next day in order. About 45 min. @6–8 means effort 6–8 out of 10: stop with 2–4 good reps left. When every set feels easy, go up next time. ' +
+  'Weeks 2–8 are in the free Boostcamp app: tap Edit, then Paste exercises. Program intro video: ' + FS101_VIDEO;
 const CARDIO_NOTE = 'Easy: incline walk, bike or 1-mile easy run.';
 const HIIT_NOTE =
   '40 sec on, 20 sec off for 10 rounds: rower, wall balls, kettlebell swings, mountain climbers. Or pick a free video.';
@@ -29,7 +31,7 @@ export function templateWeek(monday: string, plan: WeekPlan = {}): Item[] {
   if (plan.travel) {
     out.push(mk(d(0), 0, 'lift', '20-minute bodyweight circuit', { notes: 'Travel week: no gym needed.' }));
   } else {
-    out.push(mk(d(0), 0, 'lift', liftTitle(l1), { notes: LIFT_NOTE, link: LIFT_LINK }));
+    out.push(mk(d(0), 0, 'lift', liftTitle(l1), { notes: LIFT_NOTE, link: LIFT_LINK, exercises: FS101_WEEK1[l1]?.() }));
     out.push(mk(d(0), 1, 'cardio', 'Easy cardio, 10–15 min', { notes: CARDIO_NOTE }));
   }
   out.push(mk(d(1), 0, 'fun', plan.fun ?? ''));
@@ -39,7 +41,7 @@ export function templateWeek(monday: string, plan: WeekPlan = {}): Item[] {
   if (plan.travel) {
     out.push(mk(d(5), 0, 'lift', '20-minute bodyweight circuit', { notes: 'Travel week: no gym needed.' }));
   } else {
-    out.push(mk(d(5), 0, 'lift', liftTitle(l2), { notes: LIFT_NOTE, link: LIFT_LINK }));
+    out.push(mk(d(5), 0, 'lift', liftTitle(l2), { notes: LIFT_NOTE, link: LIFT_LINK, exercises: FS101_WEEK1[l2]?.() }));
     out.push(mk(d(5), 1, 'hiit', 'HIIT finisher, 10 min', { notes: HIIT_NOTE }));
   }
   return out;
@@ -158,7 +160,7 @@ export const DEFAULT_TESTS: TestDef[] = [
 
 export function seedState(): State {
   return {
-    version: 2,
+    version: 3,
     startDate: START,
     weeks: WEEKS,
     items: seedItems(),

@@ -230,6 +230,8 @@ function ItemBody({ item }: { item: Item }) {
       <span className="item-sub">
         {(item.startTime || item.endTime) && <span className="item-when">{timeRange(item.startTime, item.endTime)} · </span>}
         {item.calories != null && <span className="item-when">{item.calories} cal · </span>}
+        {!!item.exercises?.length && <span className="item-when">{item.exercises.filter((e) => e.done).length
+          ? `${item.exercises.filter((e) => e.done).length}/${item.exercises.length}` : item.exercises.length} exercises · </span>}
         {KIND_LABEL[item.kind]}{item.optional && ' · optional'}{item.link && ' · link'}
         {item.notes && <> · {item.notes}</>}
       </span>
