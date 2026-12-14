@@ -1,30 +1,48 @@
 // Physical feedback for celebrations.
 // Android (Chrome, Firefox…): the Vibration API gives a real buzz.
-// iPhone/iPad: websites can't vibrate, but since iOS 18 toggling a native
-// <input type="checkbox" switch> plays the system haptic tick, so we tap it a few times.
+// iPhone: websites can't vibrate, but since iOS 18 toggling a native
+// <input type="checkbox" switch> plays the system haptic tick.
+// iPad: no vibration motor, so nothing can be felt.
 
-let iosSwitch: HTMLLabelElement | null = null;
+export type HapticSupport = 'vibrate' | 'ios-tap' | 'ipad' | 'none';
+
+const isIPad = () =>
+  /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOS = () => /iPhone|iPod/.test(navigator.userAgent) || isIPad();
+const iosVersion = () => Number(navigator.userAgent.match(/OS (\d+)_/)?.[1] ?? navigator.userAgent.match(/Version\/(\d+)/)?.[1] ?? 0);
+
+export function hapticSupport(): HapticSupport {
+  if (typeof navigator === 'undefined') return 'none';
+  if (isIPad()) return 'ipad';
+  if ('vibrate' in navigator && !isIOS()) return 'vibrate';
+  if (isIOS()) return 'ios-tap';
+  return 'none';
+}
+export const iosTooOld = () => isIOS() && iosVersion() > 0 && iosVersion() < 18;
+
+/** One iOS system haptic tick. Must run inside a tap handler to be felt. */
 function iosTick() {
-  if (!iosSwitch) {
-    iosSwitch = document.createElement('label');
-    iosSwitch.setAttribute('aria-hidden', 'true');
-    Object.assign(iosSwitch.style, { position: 'fixed', left: '-9999px', opacity: '0', pointerEvents: 'none' });
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('switch', '');
-    input.tabIndex = -1;
-    iosSwitch.appendChild(input);
-    document.body.appendChild(iosSwitch);
-  }
-  iosSwitch.click();
+  const label = document.createElement('label');
+  label.setAttribute('aria-hidden', 'true');
+  label.style.display = 'none';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.setAttribute('switch', '');
+  label.appendChild(input);
+  document.head.appendChild(label);
+  label.click();
+  document.head.removeChild(label);
 }
 
-/** A celebratory buzz: short-pause-long on Android, a triple tap on iOS 18+. Must run from a tap. */
+/** A celebratory buzz: short-pause-long on Android, haptic taps on iPhone (iOS 18+). Call from a tap. */
 export function celebrateHaptic() {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator && navigator.vibrate([40, 60, 120])) return;
   try {
-    iosTick();
-    setTimeout(iosTick, 90);
-    setTimeout(iosTick, 180);
+    const s = hapticSupport();
+    if (s === 'vibrate') { navigator.vibrate([60, 50, 160]); return; }
+    if (s === 'ios-tap') {
+      iosTick(); // the first tick is inside the tap, so iOS allows it
+      setTimeout(iosTick, 120);
+      setTimeout(iosTick, 240);
+    }
   } catch { /* no haptics available */ }
 }

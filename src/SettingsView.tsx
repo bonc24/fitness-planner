@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { addDays, daysBetween, longDate, todayStr } from './dates';
+import { confetti } from './confetti';
+import { hapticSupport, iosTooOld } from './haptics';
 import { isState, migrate, type Store } from './store';
 
 export function SettingsView({ store, toast }: { store: Store; toast: (m: string) => void }) {
@@ -80,6 +82,19 @@ export function SettingsView({ store, toast }: { store: Store; toast: (m: string
           }}>Fill empty weeks from template</button>
           <button className="btn" onClick={() => store.setWeeks(state.weeks + 4)}>Add 4 weeks</button>
         </div>
+      </section>
+
+      <section className="card">
+        <h2 className="section">Vibration</h2>
+        <p className="small">{{
+          vibrate: 'This device can vibrate. You should feel a short-long buzz.',
+          'ios-tap': iosTooOld()
+            ? 'iPhones only allow a haptic tap from websites on iOS 18 or later. Update iOS to feel it.'
+            : 'iPhones only allow a light haptic tap from websites. Make sure Settings → Sounds & Haptics → System Haptics is on.',
+          ipad: "iPads don't have a vibration motor, so they can't vibrate. You'll still see the confetti.",
+          none: "This browser doesn't support vibration. You'll still see the confetti.",
+        }[hapticSupport()]}</p>
+        <button className="btn" onClick={(e) => confetti(e.currentTarget)}>Test vibration</button>
       </section>
 
       <section className="card">
