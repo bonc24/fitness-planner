@@ -83,6 +83,7 @@ export interface State {
   results: TestResult[];
   milestones: Milestone[];
   weighIns: WeighIn[];
+  restDays?: string[]; // dates you've made a rest day (Sundays are rest by default)
   yearGoalLoss: number; // lb to lose over 2027
   lastBackup?: string;
 }

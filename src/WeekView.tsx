@@ -7,6 +7,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { addDays, DAY_LONG, daysBetween, shortDate, timeRange, todayStr, weekRange } from './dates';
 import { FunPickSheet } from './FunPickSheet';
 import { HiitSheet } from './HiitSheet';
+import { DaySheet } from './DaySheet';
 import { ItemSheet } from './ItemSheet';
 import { canPlace, type Store } from './store';
 import { KIND_LABEL, type Item } from './types';
@@ -56,6 +57,8 @@ export function WeekView({ store, toast, week, setWeek }: {
   const [weekList, setWeekList] = useState(false);
   const [dragging, setDragging] = useState<Item | null>(null);
   const [weighing, setWeighing] = useState(false);
+  const [dayMenu, setDayMenu] = useState<string | null>(null);
+  const restDays = new Set(state.restDays ?? []);
 
   const weighIns = sortedWeighIns(state);
   const wi = weighIns.findIndex((x) => x.date === monday);
@@ -142,6 +145,7 @@ export function WeekView({ store, toast, week, setWeek }: {
           {days.map((d, i) => (
             <Day key={d} date={d} label={DAY_LONG[i]} isToday={d === today} items={byDate.get(d) ?? []}
               blocked={!!dragging && !!canPlace(dragging, d)} extra={i === 0 ? weighPill : undefined}
+              rest={restDays.has(d)} onMenu={() => setDayMenu(d)}
               onAdd={() => setAdding(d)} onEdit={setEditing} onPick={setPicking} onHiit={setHiit}
               onToggle={(it) => store.toggleDone(it.id)} />
           ))}
@@ -161,6 +165,7 @@ export function WeekView({ store, toast, week, setWeek }: {
       {picking && <FunPickSheet store={store} current={picking.title} onClose={() => setPicking(null)}
         onPick={(title) => { store.updateItem(picking.id, { title }); setPicking(null); }} />}
       {hiit && <HiitSheet store={store} item={hiit} onClose={() => setHiit(null)} />}
+      {dayMenu && <DaySheet store={store} toast={toast} date={dayMenu} onClose={() => setDayMenu(null)} />}
       {weighing && <WeighInSheet store={store} toast={toast} date={monday} onClose={() => setWeighing(false)} />}
       {weekList && <WeekList store={store} current={week} onClose={() => setWeekList(false)}
         onChoose={(w) => { setWeek(w); setWeekList(false); }} />}
@@ -168,20 +173,25 @@ export function WeekView({ store, toast, week, setWeek }: {
   );
 }
 
-function Day({ date, label, isToday, items, blocked, extra, onAdd, onEdit, onPick, onHiit, onToggle }: {
+function Day({ date, label, isToday, items, blocked, extra, rest, onMenu, onAdd, onEdit, onPick, onHiit, onToggle }: {
   date: string; label: string; isToday: boolean; items: Item[]; blocked: boolean; extra?: ReactNode;
+  rest: boolean; onMenu: () => void;
   onAdd: () => void; onEdit: (i: Item) => void; onPick: (i: Item) => void; onHiit: (i: Item) => void; onToggle: (i: Item) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'day:' + date });
   const sunday = label === 'Sunday';
+  const restLook = rest || (sunday && items.length === 0);
   return (
-    <section ref={setNodeRef} className={'day' + (isOver && !blocked ? ' over' : '') + (blocked ? ' blocked' : '') + (isToday ? ' today' : '')}>
+    <section ref={setNodeRef} className={'day' + (isOver && !blocked ? ' over' : '') + (blocked ? ' blocked' : '') + (isToday ? ' today' : '') + (restLook ? ' rest' : '')}>
       <div className="day-head">
-        <h3>{label} <span>{shortDate(date)}</span>{isToday && <em>Today</em>}</h3>
-        <button className="icon-btn small" onClick={onAdd} aria-label={`Add to ${label}`}>＋</button>
+        <h3>{label} <span>{shortDate(date)}</span>{isToday && <em>Today</em>}{rest && <em className="rest-tag">🌙 Rest</em>}</h3>
+        <div className="day-btns">
+          <button className="icon-btn small" onClick={onMenu} aria-label={`${label} options`}>⋯</button>
+          <button className="icon-btn small" onClick={onAdd} aria-label={`Add to ${label}`}>＋</button>
+        </div>
       </div>
       {extra}
-      {items.length === 0 && <p className="day-empty">{sunday ? 'Rest day' : 'Nothing planned'}</p>}
+      {items.length === 0 && <p className="day-empty">{restLook ? '🌙 Rest day' : 'Nothing planned'}</p>}
       {items.map((it) => (
         <ItemRow key={it.id} item={it} onEdit={onEdit} onPick={onPick} onHiit={onHiit} onToggle={onToggle} />
       ))}

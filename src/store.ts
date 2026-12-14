@@ -110,6 +110,29 @@ export function useStore() {
       return [...rest.filter((i) => i.date !== date), ...day].map((i) =>
         orders.has(i.id) ? { ...i, date: i.id === id ? date : i.date, order: orders.get(i.id)! } : i);
     }),
+    /** Make `moves[].from` rest days, moving their workouts to `moves[].to`.
+     *  Fixed items and items that can't go on the target day stay where they are. */
+    makeRestDays: (moves: { from: string; to?: string }[]) => {
+      const stayed = new Set<string>();
+      let items = state.items;
+      const rest = new Set(state.restDays ?? []);
+      for (const { from, to } of moves) {
+        rest.add(from);
+        if (!to) { items.filter((i) => i.date === from).forEach((i) => stayed.add(i.title || 'Fun pick')); continue; }
+        const moving = items.filter((i) => i.date === from).sort((a, b) => a.order - b.order);
+        let next = Math.max(-1, ...items.filter((i) => i.date === to).map((i) => i.order)) + 1;
+        const plan = new Map<string, number>();
+        for (const it of moving) {
+          if (it.fixed || canPlace(it, to)) { stayed.add(it.title || 'Fun pick'); continue; }
+          plan.set(it.id, next++);
+        }
+        items = items.map((i) => (plan.has(i.id) ? { ...i, date: to, order: plan.get(i.id)! } : i));
+        if (plan.size) rest.delete(to); // it has workouts now
+      }
+      setState((s) => ({ ...s, items, restDays: [...rest].sort() }));
+      return [...stayed];
+    },
+    undoRestDay: (date: string) => up((s) => ({ ...s, restDays: (s.restDays ?? []).filter((d) => d !== date) })),
     fillWeek: (monday: string) => setItems((items) => [...items, ...templateWeek(monday)]),
     clearWeek: (monday: string) => {
       const end = addDays(monday, 6);
