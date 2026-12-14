@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
+import { confetti } from './confetti';
 
-export function Sheet({ title, onClose, children, footer }: {
+export function Sheet({ title, onClose, children, footer, still }: {
   title: string; onClose: () => void; children: ReactNode; footer?: ReactNode;
+  still?: boolean; // skip the open animation (switching view ↔ edit)
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -10,7 +12,7 @@ export function Sheet({ title, onClose, children, footer }: {
     return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('locked'); };
   }, [onClose]);
   return (
-    <div className="backdrop" onClick={onClose}>
+    <div className={'backdrop' + (still ? ' still' : '')} onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
@@ -28,7 +30,8 @@ export function Check({ checked, onChange, label, disabled }: {
 }) {
   return (
     <button className={'check' + (checked ? ' on' : '')} role="checkbox" aria-checked={checked}
-      aria-label={label} onClick={onChange} disabled={disabled}>
+      aria-label={label} disabled={disabled}
+      onClick={(e) => { if (!checked) confetti(e.currentTarget); onChange(); }}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" /></svg>
     </button>
   );

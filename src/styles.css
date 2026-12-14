@@ -232,3 +232,20 @@ textarea { resize: vertical; }
 .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .unit-input.wide-input input { width: 100%; text-align: left; font-size: 20px; }
 .unit-input.wide-input { flex: 1; }
+
+/* Item view mode */
+.view { padding-top: 4px; }
+.view-title { font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.view-title .dot { width: 12px; height: 12px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin: 0 6px 6px 0; }
+.badge.done { background: var(--accent); color: var(--accent-ink); }
+.facts { margin: 10px 0; background: var(--surface); border-radius: var(--radius); padding: 2px 14px; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.facts div + div { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 14px; }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
+.view-notes { white-space: pre-wrap; background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0; font-size: 15px; }
+.link-btn { display: block; text-align: center; text-decoration: none; color: var(--accent); }
+.time-row input { flex: 1; }
+.item-when { color: var(--ink); font-weight: 600; }
+.backdrop.still, .backdrop.still .sheet { animation: none; }

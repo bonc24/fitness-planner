@@ -10,6 +10,9 @@ export interface Item {
   title: string; // empty title on a 'fun' item = not picked yet
   notes?: string;
   link?: string;
+  startTime?: string; // 'HH:MM', 24h
+  endTime?: string;
+  calories?: number;
   done: boolean;
   optional?: boolean;
   fixed?: boolean; // locked to its day (can't be dragged)

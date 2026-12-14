@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { confetti } from './confetti';
 import type { Store } from './store';
 import type { Item } from './types';
 import { Sheet } from './ui';
@@ -39,6 +40,7 @@ export function HiitSheet({ store, item, onClose }: { store: Store; item: Item; 
     if (finished) {
       setRunning(false); beep(ctx.current, 880, 600); navigator.vibrate?.([200, 100, 200]);
       store.updateItem(item.id, { done: true });
+      confetti();
       return;
     }
     if (inRound === 0 || inRound === WORK) { beep(ctx.current, inRound === 0 ? 880 : 440, 300); navigator.vibrate?.(150); }

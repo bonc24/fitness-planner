@@ -4,7 +4,7 @@ import {
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { addDays, DAY_LONG, daysBetween, shortDate, todayStr, weekRange } from './dates';
+import { addDays, DAY_LONG, daysBetween, shortDate, timeRange, todayStr, weekRange } from './dates';
 import { FunPickSheet } from './FunPickSheet';
 import { HiitSheet } from './HiitSheet';
 import { ItemSheet } from './ItemSheet';
@@ -47,6 +47,7 @@ export function WeekView({ store, toast, week, setWeek }: {
   const weekItems = days.flatMap((d) => byDate.get(d) ?? []);
   const planned = weekItems.filter((i) => !i.optional || i.done);
   const done = weekItems.filter((i) => i.done).length;
+  const cals = weekItems.reduce((n, i) => n + (i.calories ?? 0), 0);
 
   const [editing, setEditing] = useState<Item | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
@@ -121,7 +122,7 @@ export function WeekView({ store, toast, week, setWeek }: {
       <div className="week-meta">
         <div className="progress" aria-label={`${done} of ${planned.length} done`}>
           <div className="bar"><span style={{ width: `${planned.length ? (done / planned.length) * 100 : 0}%` }} /></div>
-          <span>{done}/{planned.length} done</span>
+          <span>{done}/{planned.length} done{cals > 0 && <> · 🔥 {cals.toLocaleString()} cal</>}</span>
         </div>
         {week !== thisWeek && <button className="chip" onClick={() => setWeek(thisWeek)}>{today < state.startDate ? 'Week 1' : 'This week'}</button>}
       </div>
@@ -151,11 +152,11 @@ export function WeekView({ store, toast, week, setWeek }: {
       </DndContext>
 
       {weekItems.length > 0 && (
-        <p className="hint">Drag ⠿ to move a workout to another day. Tap a workout to edit, or to move it to another week.</p>
+        <p className="hint">Drag ⠿ to move a workout to another day. Tap a workout to see its details; tap Edit there to change it.</p>
       )}
 
       {editing && <ItemSheet store={store} toast={toast} item={editing} onClose={() => setEditing(null)}
-        onHiit={(it) => { setEditing(null); setHiit(it); }} />}
+        onHiit={(it) => { setEditing(null); setHiit(it); }} onPickFun={(it) => { setEditing(null); setPicking(it); }} />}
       {adding && <ItemSheet store={store} toast={toast} date={adding} onClose={() => setAdding(null)} />}
       {picking && <FunPickSheet store={store} current={picking.title} onClose={() => setPicking(null)}
         onPick={(title) => { store.updateItem(picking.id, { title }); setPicking(null); }} />}
@@ -227,6 +228,8 @@ function ItemBody({ item }: { item: Item }) {
     <>
       <span className="item-title"><i className="dot" />{item.title || 'Fun pick'}</span>
       <span className="item-sub">
+        {(item.startTime || item.endTime) && <span className="item-when">{timeRange(item.startTime, item.endTime)} · </span>}
+        {item.calories != null && <span className="item-when">{item.calories} cal · </span>}
         {KIND_LABEL[item.kind]}{item.optional && ' · optional'}{item.link && ' · link'}
         {item.notes && <> · {item.notes}</>}
       </span>

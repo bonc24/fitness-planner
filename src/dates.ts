@@ -44,3 +44,18 @@ export const parseTime = (v: string): number | null => {
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
 };
+
+/** '18:30' → '6:30 PM' */
+export const clock = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+/** '6:30 – 7:15 PM', '6:30 PM', or '' */
+export const timeRange = (a?: string, b?: string) => {
+  if (!a && !b) return '';
+  if (a && b) {
+    const [x, y] = [clock(a), clock(b)];
+    return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)} – ${y}` : `${x} – ${y}`;
+  }
+  return a ? clock(a) : `until ${clock(b!)}`;
+};
