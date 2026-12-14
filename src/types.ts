@@ -1,0 +1,67 @@
+export type Kind =
+  | 'lift' | 'cardio' | 'hiit' | 'badminton' | 'soulcycle'
+  | 'fun' | 'test' | 'race' | 'other';
+
+export interface Item {
+  id: string;
+  date: string; // YYYY-MM-DD
+  order: number;
+  kind: Kind;
+  title: string; // empty title on a 'fun' item = not picked yet
+  notes?: string;
+  link?: string;
+  done: boolean;
+  optional?: boolean;
+  fixed?: boolean; // locked to its day (can't be dragged)
+}
+
+export interface TestDef {
+  id: string;
+  name: string;
+  unit: string; // 'lb', 'reps', 'in', 'bpm', ...
+  format: 'number' | 'time'; // time stored as seconds, shown m:ss
+  better: 'higher' | 'lower';
+  category: 'Strength' | 'Cardio' | 'Body';
+  howTo?: string;
+}
+
+export interface TestResult {
+  id: string;
+  testId: string;
+  date: string;
+  value: number;
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  date?: string;
+  dateNote?: string;
+  notes?: string;
+  done: boolean;
+}
+
+export interface Video {
+  id: string;
+  title: string;
+  url: string;
+  note?: string;
+}
+
+export interface State {
+  version: 1;
+  startDate: string;
+  weeks: number;
+  items: Item[];
+  funPicks: string[];
+  videos: Video[];
+  tests: TestDef[];
+  results: TestResult[];
+  milestones: Milestone[];
+  lastBackup?: string;
+}
+
+export const KIND_LABEL: Record<Kind, string> = {
+  lift: 'Lift', cardio: 'Cardio', hiit: 'HIIT', badminton: 'Badminton',
+  soulcycle: 'SoulCycle', fun: 'Fun pick', test: 'Fitness test', race: 'Race', other: 'Other',
+};
