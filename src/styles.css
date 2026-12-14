@@ -271,3 +271,7 @@ textarea { resize: vertical; }
 .ex-tools { font-size: 14px; }
 .paste-box { display: flex; flex-direction: column; gap: 8px; }
 .view-notes a { color: var(--accent); word-break: break-all; }
+
+/* Invisible native switch over tappable buttons, for iPhone haptics */
+.check, .btn { position: relative; }
+.haptic-overlay { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0.001; cursor: pointer; z-index: 1; }

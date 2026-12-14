@@ -5,7 +5,7 @@ import { ExerciseChecklist, ExerciseEditor } from './Exercises';
 import { FunPickSheet } from './FunPickSheet';
 import { canPlace, type Store } from './store';
 import { KIND_LABEL, type Item, type Kind } from './types';
-import { Sheet, Toggle } from './ui';
+import { HapticOverlay, Sheet, Toggle } from './ui';
 
 const KINDS = Object.keys(KIND_LABEL) as Kind[];
 
@@ -48,7 +48,7 @@ function ItemView({ still, store, item, onClose, onEdit, onHiit, onPickFun }: {
         <button className={'btn' + (item.done ? '' : ' primary')} onClick={(e) => {
           if (!item.done) confetti(e.currentTarget);
           store.toggleDone(item.id);
-        }}>{item.done ? 'Mark not done' : '✓ Mark done'}</button>
+        }}>{item.done ? 'Mark not done' : '✓ Mark done'}<HapticOverlay /></button>
       </>}>
       <div className={`view k-${item.kind}`}>
         <h3 className="view-title"><i className="dot" />{unpicked ? 'Fun pick not chosen yet' : item.title}</h3>

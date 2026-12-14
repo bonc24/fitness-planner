@@ -1,7 +1,8 @@
 // Physical feedback for celebrations.
 // Android (Chrome, Firefox…): the Vibration API gives a real buzz.
-// iPhone: websites can't vibrate, but since iOS 18 toggling a native
-// <input type="checkbox" switch> plays the system haptic tick.
+// iPhone: websites can't vibrate, but toggling a native <input type="checkbox" switch> plays the
+// system haptic tick. iOS 17.4–26.4 allowed doing that from code (iosTick below); since 26.5 only a
+// real finger tap on the switch ticks, which HapticOverlay (ui.tsx) provides on our buttons.
 // iPad: no vibration motor, so nothing can be felt.
 
 export type HapticSupport = 'vibrate' | 'ios-tap' | 'ipad' | 'none';

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { confetti } from './confetti';
+import { hapticSupport } from './haptics';
 
 export function Sheet({ title, onClose, children, footer, still }: {
   title: string; onClose: () => void; children: ReactNode; footer?: ReactNode;
@@ -34,6 +35,7 @@ export function Check({ checked, onChange, label, disabled, celebrate = true }: 
       aria-label={label} disabled={disabled}
       onClick={(e) => { if (!checked && celebrate) confetti(e.currentTarget); onChange(e.currentTarget); }}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" /></svg>
+      <HapticOverlay />
     </button>
   );
 }
@@ -48,4 +50,13 @@ export function Toggle({ checked, onChange, label, hint }: {
       <span className="switch" aria-hidden="true" />
     </label>
   );
+}
+
+/** iPhone haptics: since iOS 26.5 the only way a web page can play a haptic tick is the user's own
+ *  finger tapping a native <input type="checkbox" switch>. This invisible switch sits on top of a
+ *  button so your tap lands on it; the click still bubbles to the button's own handler. */
+export function HapticOverlay() {
+  if (hapticSupport() !== 'ios-tap') return null;
+  const attrs = { switch: '' } as Record<string, string>;
+  return <input type="checkbox" {...attrs} className="haptic-overlay" tabIndex={-1} aria-hidden="true" />;
 }

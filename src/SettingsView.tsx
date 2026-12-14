@@ -3,6 +3,7 @@ import { addDays, daysBetween, longDate, todayStr } from './dates';
 import { confetti } from './confetti';
 import { hapticSupport, iosTooOld } from './haptics';
 import { isState, migrate, type Store } from './store';
+import { HapticOverlay } from './ui';
 
 export function SettingsView({ store, toast }: { store: Store; toast: (m: string) => void }) {
   const { state } = store;
@@ -90,11 +91,11 @@ export function SettingsView({ store, toast }: { store: Store; toast: (m: string
           vibrate: 'This device can vibrate. You should feel a short-long buzz.',
           'ios-tap': iosTooOld()
             ? 'iPhones only allow a haptic tap from websites on iOS 18 or later. Update iOS to feel it.'
-            : 'iPhones only allow a light haptic tap from websites. Make sure Settings → Sounds & Haptics → System Haptics is on.',
+            : 'iPhones (in Safari or Chrome) only allow one light haptic tap per tap of your finger, not a long buzz. Make sure Settings → Sounds & Haptics → System Haptics is on.',
           ipad: "iPads don't have a vibration motor, so they can't vibrate. You'll still see the confetti.",
           none: "This browser doesn't support vibration. You'll still see the confetti.",
         }[hapticSupport()]}</p>
-        <button className="btn" onClick={(e) => confetti(e.currentTarget)}>Test vibration</button>
+        <button className="btn" onClick={(e) => confetti(e.currentTarget)}>Test vibration<HapticOverlay /></button>
       </section>
 
       <section className="card">
