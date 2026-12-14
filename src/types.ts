@@ -34,11 +34,19 @@ export interface TestResult {
 
 export interface Milestone {
   id: string;
+  type?: 'weight' | 'test' | 'custom';
+  targetLoss?: number; // lb lost since first weigh-in, for type 'weight'
   title: string;
   date?: string;
   dateNote?: string;
   notes?: string;
   done: boolean;
+}
+
+export interface WeighIn {
+  id: string;
+  date: string;
+  value: number; // lb
 }
 
 export interface Video {
@@ -49,7 +57,7 @@ export interface Video {
 }
 
 export interface State {
-  version: 1;
+  version: 2;
   startDate: string;
   weeks: number;
   items: Item[];
@@ -58,6 +66,8 @@ export interface State {
   tests: TestDef[];
   results: TestResult[];
   milestones: Milestone[];
+  weighIns: WeighIn[];
+  yearGoalLoss: number; // lb to lose over 2027
   lastBackup?: string;
 }
 

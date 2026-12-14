@@ -208,3 +208,27 @@ textarea { resize: vertical; }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar button.on { color: var(--accent); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 14px); z-index: 30; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+
+/* Goal line, legend, weight page */
+.chart .goal { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--chart); }
+.sw.dash { border-top: 1.5px dashed var(--muted); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.stat { background: var(--surface); border-radius: var(--radius); padding: 10px 12px; }
+.stat span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+.stat strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat small { display: block; font-size: 12px; color: var(--muted); }
+.down { color: var(--chart); font-weight: 600; }
+.upw { color: var(--warn); font-weight: 600; }
+.weigh-pill { display: inline-flex; align-items: center; gap: 6px; margin: 2px 4px 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 600; }
+.weigh-pill.todo { background: none; border: 1.5px dashed var(--line); color: var(--muted); }
+.weigh-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.weigh-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 4px; }
+.weigh-table td { padding: 10px 4px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.weigh-table tr.clickable { cursor: pointer; }
+.ms-status { font-size: 13px; margin-top: 2px; }
+.goal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.unit-input.wide-input input { width: 100%; text-align: left; font-size: 20px; }
+.unit-input.wide-input { flex: 1; }

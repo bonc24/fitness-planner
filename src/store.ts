@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addDays, dayIndex } from './dates';
-import { seedState, templateWeek, uid } from './seed';
+import { defaultMilestones, half05, seedState, START, templateWeek, testItems, uid, weightTitle, WEEKS } from './seed';
 import type { Item, Milestone, State, TestDef, TestResult, Video } from './types';
 
 const KEY = 'fitness-planner-v1';
@@ -10,15 +10,43 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (isState(s)) return s;
+      if (isState(s)) return migrate(s);
     }
   } catch { /* fall through to seed */ }
   return seedState();
 }
 
+const OLD_RACE_MILESTONES = new Set([
+  'Frozen Pigeon 5K (optional)', 'Four weeks of training done', 'Monthly retest', 'Frozen Bonsai 5K',
+  'Final retest', 'Prospect Park 5K', 'Watch HYROX New York', 'DEKA, then HYROX mixed doubles',
+]);
+
+/** Bring saved data or a backup from an older version up to date, keeping everything entered. */
+export function migrate(input: State): State {
+  const s = { ...input } as Omit<State, 'version'> & { version: number };
+  if (s.version === 1) {
+    // Calendar now starts the week of Jan 1.
+    s.startDate = START;
+    s.weeks = Math.max(WEEKS, (s.weeks ?? 52) + 1);
+    // Monthly tests: Jan 1 plus every month; keep any test items already there (and their checkmarks).
+    const tests = testItems().filter((t) => !s.items.some((i) => i.kind === 'test' && i.date === t.date));
+    s.items = [...s.items.map((i) => i.kind === 'test' && i.title === 'Monthly fitness test'
+      ? { ...i, title: testItems().find((t) => t.date === i.date)?.title ?? i.title } : i), ...tests];
+    // Milestones: monthly weight targets + monthly tests replace the race list; keep anything you added.
+    s.yearGoalLoss = 20;
+    s.milestones = [...defaultMilestones(20), ...s.milestones.filter((m) => !OLD_RACE_MILESTONES.has(m.title))];
+    // Weight moves from the test list to weekly weigh-ins.
+    const wt = s.tests.find((t) => t.name === 'Weight (optional)');
+    s.weighIns = wt ? s.results.filter((r) => r.testId === wt.id).map((r) => ({ id: uid(), date: r.date, value: r.value })) : [];
+    if (wt) { s.tests = s.tests.filter((t) => t !== wt); s.results = s.results.filter((r) => r.testId !== wt.id); }
+    s.version = 2;
+  }
+  return s as State;
+}
+
 export function isState(s: unknown): s is State {
-  const x = s as State;
-  return !!x && x.version === 1 && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
+  const x = s as Omit<State, 'version'> & { version: number };
+  return !!x && (x.version === 1 || x.version === 2) && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
     Array.isArray(x.tests) && Array.isArray(x.results) && Array.isArray(x.milestones) &&
     typeof x.startDate === 'string';
 }
@@ -110,6 +138,22 @@ export function useStore() {
     deleteMilestone: (id: string) => up((s) => ({ ...s, milestones: s.milestones.filter((m) => m.id !== id) })),
     toggleMilestone: (id: string) => up((s) => ({
       ...s, milestones: s.milestones.map((m) => (m.id === id ? { ...m, done: !m.done } : m)),
+    })),
+
+    // Weekly weigh-ins (one per date)
+    logWeighIn: (date: string, value: number) => up((s) => ({
+      ...s, weighIns: [...s.weighIns.filter((w) => w.date !== date), { id: uid(), date, value }],
+    })),
+    deleteWeighIn: (id: string) => up((s) => ({ ...s, weighIns: s.weighIns.filter((w) => w.id !== id) })),
+    /** Change the 2027 goal and re-spread the monthly weight targets evenly. */
+    setYearGoal: (goal: number) => up((s) => ({
+      ...s, yearGoalLoss: goal,
+      milestones: s.milestones.map((m) => {
+        if (m.type !== 'weight' || !m.date) return m;
+        const month = Number(m.date.slice(5, 7));
+        const next = { ...m, targetLoss: half05((goal * month) / 12) };
+        return { ...next, title: weightTitle(next) };
+      }),
     })),
 
     markBackedUp: (date: string) => up((s) => ({ ...s, lastBackup: date })),

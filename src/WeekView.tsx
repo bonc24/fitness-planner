@@ -3,7 +3,7 @@ import {
   useDraggable, useDroppable, useSensor, useSensors,
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { addDays, DAY_LONG, daysBetween, shortDate, todayStr, weekRange } from './dates';
 import { FunPickSheet } from './FunPickSheet';
 import { HiitSheet } from './HiitSheet';
@@ -11,6 +11,7 @@ import { ItemSheet } from './ItemSheet';
 import { canPlace, type Store } from './store';
 import { KIND_LABEL, type Item } from './types';
 import { Check, Sheet } from './ui';
+import { Change, sortedWeighIns, WeighInSheet } from './WeightView';
 
 // Prefer dropping onto an item (insert before it), else onto the day under the finger.
 const collision: CollisionDetection = (args) => {
@@ -53,6 +54,17 @@ export function WeekView({ store, toast, week, setWeek }: {
   const [hiit, setHiit] = useState<Item | null>(null);
   const [weekList, setWeekList] = useState(false);
   const [dragging, setDragging] = useState<Item | null>(null);
+  const [weighing, setWeighing] = useState(false);
+
+  const weighIns = sortedWeighIns(state);
+  const wi = weighIns.findIndex((x) => x.date === monday);
+  const weighPill = wi >= 0 ? (
+    <button className="weigh-pill" onClick={() => setWeighing(true)}>
+      ⚖ {+weighIns[wi].value.toFixed(1)} lb {wi > 0 && <Change diff={weighIns[wi].value - weighIns[wi - 1].value} />}
+    </button>
+  ) : (
+    <button className="weigh-pill todo" onClick={() => setWeighing(true)}>⚖ Log Monday weigh-in</button>
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -128,7 +140,7 @@ export function WeekView({ store, toast, week, setWeek }: {
         <div className="days">
           {days.map((d, i) => (
             <Day key={d} date={d} label={DAY_LONG[i]} isToday={d === today} items={byDate.get(d) ?? []}
-              blocked={!!dragging && !!canPlace(dragging, d)}
+              blocked={!!dragging && !!canPlace(dragging, d)} extra={i === 0 ? weighPill : undefined}
               onAdd={() => setAdding(d)} onEdit={setEditing} onPick={setPicking} onHiit={setHiit}
               onToggle={(it) => store.toggleDone(it.id)} />
           ))}
@@ -148,14 +160,15 @@ export function WeekView({ store, toast, week, setWeek }: {
       {picking && <FunPickSheet store={store} current={picking.title} onClose={() => setPicking(null)}
         onPick={(title) => { store.updateItem(picking.id, { title }); setPicking(null); }} />}
       {hiit && <HiitSheet store={store} item={hiit} onClose={() => setHiit(null)} />}
+      {weighing && <WeighInSheet store={store} toast={toast} date={monday} onClose={() => setWeighing(false)} />}
       {weekList && <WeekList store={store} current={week} onClose={() => setWeekList(false)}
         onChoose={(w) => { setWeek(w); setWeekList(false); }} />}
     </>
   );
 }
 
-function Day({ date, label, isToday, items, blocked, onAdd, onEdit, onPick, onHiit, onToggle }: {
-  date: string; label: string; isToday: boolean; items: Item[]; blocked: boolean;
+function Day({ date, label, isToday, items, blocked, extra, onAdd, onEdit, onPick, onHiit, onToggle }: {
+  date: string; label: string; isToday: boolean; items: Item[]; blocked: boolean; extra?: ReactNode;
   onAdd: () => void; onEdit: (i: Item) => void; onPick: (i: Item) => void; onHiit: (i: Item) => void; onToggle: (i: Item) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'day:' + date });
@@ -166,6 +179,7 @@ function Day({ date, label, isToday, items, blocked, onAdd, onEdit, onPick, onHi
         <h3>{label} <span>{shortDate(date)}</span>{isToday && <em>Today</em>}</h3>
         <button className="icon-btn small" onClick={onAdd} aria-label={`Add to ${label}`}>＋</button>
       </div>
+      {extra}
       {items.length === 0 && <p className="day-empty">{sunday ? 'Rest day' : 'Nothing planned'}</p>}
       {items.map((it) => (
         <ItemRow key={it.id} item={it} onEdit={onEdit} onPick={onPick} onHiit={onHiit} onToggle={onToggle} />

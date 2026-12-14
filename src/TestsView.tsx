@@ -30,7 +30,7 @@ export function TestsView({ store, toast }: { store: Store; toast: (m: string) =
         <h1>Fitness tests</h1>
         <button className="btn primary" onClick={() => setLogDate(todayStr())}>＋ Log a test</button>
       </header>
-      <p className="muted small">Test about monthly. Warm up 10 minutes, then use the same order, equipment and time of day. Planned: Feb 5, Mar 12, Apr 2.</p>
+      <p className="muted small">Test monthly, starting Fri Jan 1. Warm up 10 minutes, then use the same order, equipment and time of day. Test days are on your calendar and in Goals.</p>
 
       {CATS.map((cat) => (
         <section key={cat} className="card-group">

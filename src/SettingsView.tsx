@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { addDays, daysBetween, longDate, todayStr } from './dates';
-import { isState, type Store } from './store';
+import { isState, migrate, type Store } from './store';
 
 export function SettingsView({ store, toast }: { store: Store; toast: (m: string) => void }) {
   const { state } = store;
@@ -28,7 +28,7 @@ export function SettingsView({ store, toast }: { store: Store; toast: (m: string
       const data = JSON.parse(await f.text());
       if (!isState(data)) throw new Error('bad');
       if (!confirm('Replace everything in the app with this backup? Your current data will be overwritten.')) return;
-      store.replace(data);
+      store.replace(migrate(data));
       toast('Backup restored');
     } catch {
       toast("That file isn't a Fitness Planner backup.");
@@ -91,7 +91,7 @@ export function SettingsView({ store, toast }: { store: Store; toast: (m: string
 
       <section className="card">
         <h2 className="section">Start over</h2>
-        <p className="muted small">Erases everything on this device and restores the original January–March plan.</p>
+        <p className="muted small">Erases everything on this device and restores the original plan.</p>
         <button className="btn danger" onClick={() => {
           if (prompt('Type RESET to erase everything on this device.') === 'RESET') { store.reset(); toast('Reset to the original plan'); }
         }}>Reset app</button>

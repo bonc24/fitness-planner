@@ -10,8 +10,10 @@ function niceStep(raw: number, time: boolean) {
   return ([1, 2, 2.5, 5, 10].find((m) => m * p >= raw) ?? 10) * p;
 }
 
-export function LineChart({ points, format, label, time = false }: {
+export function LineChart({ points, format, label, time = false, goal, height = 150 }: {
   points: Pt[]; format: (v: number) => string; label: string; time?: boolean;
+  goal?: Pt[]; // optional dashed reference line, e.g. goal pace
+  height?: number;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(320);
@@ -24,10 +26,11 @@ export function LineChart({ points, format, label, time = false }: {
     return () => ro.disconnect();
   }, []);
 
-  const H = 150, L = 44, R = 16, T = 14, B = 24;
+  const H = height, L = 44, R = 16, T = 14, B = 24;
   const xs = points.map((p) => toDate(p.date).getTime());
-  const vs = points.map((p) => p.value);
-  let [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const gx = (goal ?? []).map((p) => toDate(p.date).getTime());
+  const vs = [...points, ...(goal ?? [])].map((p) => p.value);
+  let [x0, x1] = [Math.min(...xs, ...gx), Math.max(...xs, ...gx)];
   if (x0 === x1) { x0 -= 864e5 * 15; x1 += 864e5 * 15; }
   const lo = Math.min(...vs), hi = Math.max(...vs);
   const step = niceStep(((hi - lo) || Math.max(Math.abs(hi) * 0.2, 2)) / 2, time);
@@ -39,6 +42,8 @@ export function LineChart({ points, format, label, time = false }: {
   const ticks: number[] = [];
   for (let v = y0; v <= y1 + 1e-9; v += step) ticks.push(v);
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${sx(xs[i]).toFixed(1)},${sy(p.value).toFixed(1)}`).join('');
+
+  const gd = goal?.map((p, i) => `${i ? 'L' : 'M'}${sx(gx[i]).toFixed(1)},${sy(p.value).toFixed(1)}`).join('');
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -52,6 +57,11 @@ export function LineChart({ points, format, label, time = false }: {
 
   return (
     <div className="chart" ref={wrap}>
+      {goal && (
+        <div className="legend" aria-hidden="true">
+          <span><i className="sw line" />{label}</span><span><i className="sw dash" />Goal pace</span>
+        </div>
+      )}
       <svg width={w} height={H} role="img" aria-label={`${label} over time`}
         onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)}>
         {ticks.map((t, i) => (
@@ -61,8 +71,9 @@ export function LineChart({ points, format, label, time = false }: {
           </g>
         ))}
         <text x={L} y={H - 6} className="axis">{shortDate(points[0].date)}</text>
-        {points.length > 1 && <text x={w - R} y={H - 6} className="axis" textAnchor="end">{shortDate(points[last].date)}</text>}
+        {points.length > 1 && <text x={w - R} y={H - 6} className="axis" textAnchor="end">{shortDate(new Date(x1).toISOString().slice(0, 10))}</text>}
         {h && <line className="crosshair" x1={sx(xs[hover!])} x2={sx(xs[hover!])} y1={T} y2={H - B} />}
+        {gd && <path d={gd} className="goal" />}
         <path d={d} className="line" />
         {points.map((p, i) => (
           <circle key={p.date} cx={sx(xs[i])} cy={sy(p.value)} r={hover === i ? 6 : 4} className="pt" />
@@ -71,7 +82,7 @@ export function LineChart({ points, format, label, time = false }: {
           textAnchor={points.length > 1 ? 'end' : 'middle'}>{format(points[last].value)}</text>}
       </svg>
       {h && (
-        <div className="tip" style={{ left: Math.min(Math.max(sx(xs[hover!]), 60), w - 60), top: sy(h.value) - 8 }}>
+        <div className="tip" style={{ left: Math.min(Math.max(sx(xs[hover!]), 60), w - 60), top: sy(h.value) - 8 + (goal ? 26 : 0) }}>
           <strong>{format(h.value)}</strong><span>{shortDate(h.date)}</span>
         </div>
       )}

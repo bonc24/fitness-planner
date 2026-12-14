@@ -4,7 +4,9 @@ import type { Item, Kind, Milestone, State, TestDef, Video } from './types';
 export const uid = () =>
   (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36));
 
-export const START = '2027-01-04';
+export const START = '2026-12-28'; // week of Fri Jan 1, 2027
+const PLAN_START = '2027-01-04'; // first week of the January–March plan
+export const WEEKS = 53; // through Sun Jan 2, 2028
 const LIFT_LINK = 'https://www.boostcamp.app/coaches/justina-ercole/functional-strength-101';
 const LIFT_NOTE =
   'Functional Strength 101 (Justina Ercole, Boostcamp): do the next day in order. About 45 min plus warm-up. Leave about 2 good reps in the tank; when every set hits the top of the rep range, go up next time.';
@@ -61,7 +63,7 @@ function seedItems(): Item[] {
     return `W${w} D${d}`;
   };
   FUN_BY_WEEK.forEach((fun, w) => {
-    const monday = addDays(START, w * 7);
+    const monday = addDays(PLAN_START, w * 7);
     const travel = w === TRAVEL_WEEK;
     const lifts: [string, string] | undefined = travel ? undefined : [label(), label()];
     items.push(...templateWeek(monday, { fun, lifts, travel }));
@@ -71,14 +73,51 @@ function seedItems(): Item[] {
   race('2027-01-16', 'Frozen Pigeon 5K (optional)', 'On race day, skip that lift.');
   race('2027-03-06', 'Frozen Bonsai 5K (if home)', 'On race day, skip that lift.');
   race('2027-04-11', 'Prospect Park 5K', 'Skip the Saturday Apr 10 lift to keep one weekend day free.');
-  const test = (date: string, notes: string) =>
-    items.push(mk(date, 6, 'test', 'Monthly fitness test', { notes }));
-  const TEST_NOTE = 'Warm up 10 min. Same order, equipment and time of day as last time. Log results in Tests.';
-  test('2027-02-05', TEST_NOTE);
-  test('2027-03-12', TEST_NOTE + ' (A week later than usual, to recover from your trip.)');
-  test('2027-04-02', TEST_NOTE + ' Final retest of the first block.');
+  items.push(...testItems());
   return items;
 }
+
+const TEST_NOTE = 'Warm up 10 min. Same order, equipment and time of day as last time. Log results in Tests.';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Monthly test days: Jan 1, the dates from the Jan–Mar plan, then the first Friday of each month. */
+export function testDates(): string[] {
+  const out = ['2027-01-01', '2027-02-05', '2027-03-12', '2027-04-02'];
+  for (let m = 5; m <= 12; m++) {
+    let d = `2027-${String(m).padStart(2, '0')}-01`;
+    while (new Date(d + 'T00:00:00Z').getUTCDay() !== 5) d = addDays(d, 1);
+    out.push(d);
+  }
+  return out;
+}
+
+export function testItems(): Item[] {
+  return testDates().map((date, i) => mk(date, 6, 'test', `${MONTHS[i]} fitness test`, {
+    notes: TEST_NOTE + (i === 0 ? ' This is your starting point.' : '') +
+      (date === '2027-03-12' ? ' A week later than usual, to recover from your trip.' : ''),
+  }));
+}
+
+const half = (n: number) => Math.round(n * 2) / 2;
+const monthEnd = (m: number) => addDays(`2027-${String(m + 1).padStart(2, '0')}-01`, -1);
+
+/** A weight target for the end of each month, plus each monthly fitness test. */
+export function defaultMilestones(goal: number): Milestone[] {
+  const weight: Milestone[] = MONTHS.map((name, i) => ({
+    id: uid(), type: 'weight', done: false, targetLoss: half((goal * (i + 1)) / 12),
+    title: `${name}: down ${half((goal * (i + 1)) / 12)} lb`,
+    date: i === 11 ? '2027-12-31' : monthEnd(i + 1),
+  }));
+  const tests: Milestone[] = testDates().map((date, i) => ({
+    id: uid(), type: 'test', done: false, title: `${MONTHS[i]} fitness test`, date,
+  }));
+  return [...tests, ...weight];
+}
+export const weightTitle = (m: Milestone) => {
+  const name = MONTHS[Number(m.date!.slice(5, 7)) - 1];
+  return `${name}: down ${m.targetLoss} lb`;
+};
+export const half05 = half;
 
 export const DEFAULT_FUN_PICKS = [
   'Dance cardio class', 'Pilates: Move With Nicole (YouTube)', 'Reformer Pilates class', 'BODYROK',
@@ -115,34 +154,20 @@ export const DEFAULT_TESTS: TestDef[] = [
   T('Wall balls in 2 min', 'reps', 'number', 'higher', 'Cardio', 'Same ball weight each time. Good HYROX practice.'),
   T('Resting heart rate', 'bpm', 'number', 'lower', 'Cardio', 'Morning, before getting up, or from your watch.'),
   T('Waist', 'in', 'number', 'lower', 'Body', 'At the belly button, relaxed.'),
-  T('Weight (optional)', 'lb', 'number', 'lower', 'Body', 'Morning, before eating.'),
-];
-
-const MS = (title: string, date?: string, dateNote?: string, notes?: string): Milestone =>
-  ({ id: uid(), title, date, dateNote, notes, done: false });
-
-export const DEFAULT_MILESTONES: Milestone[] = [
-  MS('Frozen Pigeon 5K (optional)', '2027-01-16'),
-  MS('Four weeks of training done', '2027-01-31'),
-  MS('Monthly retest', '2027-02-05'),
-  MS('Frozen Bonsai 5K', '2027-03-06', "If you're home"),
-  MS('Final retest', '2027-04-02'),
-  MS('Prospect Park 5K', '2027-04-11'),
-  MS('Watch HYROX New York', '2027-05-27', 'May 27 to Jun 7 (provisional)'),
-  MS('DEKA, then HYROX mixed doubles', undefined, 'Later in 2027 or 2028',
-    'Find a gym where you can practice with a sled first.'),
 ];
 
 export function seedState(): State {
   return {
-    version: 1,
+    version: 2,
     startDate: START,
-    weeks: 52,
+    weeks: WEEKS,
     items: seedItems(),
     funPicks: [...DEFAULT_FUN_PICKS],
     videos: DEFAULT_VIDEOS.map((v) => ({ ...v, id: uid() })),
     tests: DEFAULT_TESTS.map((t) => ({ ...t, id: uid() })),
     results: [],
-    milestones: DEFAULT_MILESTONES.map((m) => ({ ...m, id: uid() })),
+    milestones: defaultMilestones(20),
+    weighIns: [],
+    yearGoalLoss: 20,
   };
 }
