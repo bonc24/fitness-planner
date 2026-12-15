@@ -14,19 +14,17 @@
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
   <!-- dumbbell -->
-  <g filter="url(#sh)" transform="translate(240 236) scale(.84) rotate(-35) translate(-256 -256)">
+  <g filter="url(#sh)" transform="translate(256 256) scale(.88) rotate(-35) translate(-256 -256)">
     <rect x="166" y="238" width="180" height="36" rx="18" fill="#efe8fb"/>
     <rect x="128" y="176" width="52" height="160" rx="22" fill="url(#plate)"/>
     <rect x="86" y="206" width="40" height="100" rx="18" fill="url(#plate)"/>
     <rect x="332" y="176" width="52" height="160" rx="22" fill="url(#plate)"/>
     <rect x="386" y="206" width="40" height="100" rx="18" fill="url(#plate)"/>
   </g>
-  <!-- done badge -->
-  <circle cx="372" cy="374" r="58" fill="#6a4cc2" stroke="#fffdf8" stroke-width="12"/>
-  <path d="M346 375l18 18 34-36" fill="none" stroke="#fffdf8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- confetti -->
   <circle cx="400" cy="118" r="13" fill="#f2b45a"/>
   <rect x="410" y="196" width="26" height="14" rx="7" transform="rotate(-30 423 203)" fill="#ff8fb8"/>
   <rect x="92" y="352" width="24" height="13" rx="6.5" transform="rotate(35 104 358)" fill="#fffdf8"/>
   <circle cx="120" cy="120" r="9" fill="#7fe0c0"/>
+  <circle cx="396" cy="392" r="11" fill="#f2b45a" opacity=".9"/>
 </svg>
