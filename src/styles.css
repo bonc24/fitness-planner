@@ -280,3 +280,18 @@ textarea { resize: vertical; }
 .day-btns { display: flex; }
 .day.rest { background: color-mix(in srgb, var(--surface) 70%, var(--k-fun) 6%); }
 .day-head em.rest-tag { background: var(--k-fun); color: #fff; }
+
+/* Boba rule */
+.boba-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.boba { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface); border: 1.5px solid var(--line); }
+.boba strong { display: block; font-size: 15px; }
+.boba small { display: block; font-size: 13px; color: var(--muted); }
+.boba > div { flex: 1; min-width: 0; }
+.boba-emoji { font-size: 24px; line-height: 1; }
+.boba.earned { border-color: var(--chart); background: color-mix(in srgb, var(--surface) 88%, var(--chart) 12%); }
+.boba.missed, .boba.banned { border-color: var(--warn); background: color-mix(in srgb, var(--surface) 88%, var(--warn) 12%); }
+.boba.banned strong { color: var(--warn); }
+.boba-dots { display: flex; gap: 4px; flex: none; }
+.boba-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.boba-dots i.on { background: var(--chart); }
+.boba-history { margin-top: 10px; }

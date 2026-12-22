@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays, longDate, todayStr } from './dates';
 import { Change, lossBy } from './WeightView';
+import { BobaSection } from './BobaViews';
 import { uid } from './seed';
 import type { Store } from './store';
 import type { Milestone } from './types';
@@ -52,6 +53,7 @@ export function MilestonesView({ store }: { store: Store }) {
           <button key={f} className={'chip' + (filter === f ? ' on' : '')} onClick={() => setFilter(f)}>{l}</button>
         ))}
       </div>
+      <BobaSection store={store} />
       <ol className="timeline">
         {ms.map((m) => (
           <li key={m.id} className={m.done ? 'done' : ''}>

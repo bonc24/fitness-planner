@@ -3,7 +3,7 @@ import { addDays, daysBetween, longDate, todayStr } from './dates';
 import { confetti } from './confetti';
 import { hapticSupport, iosTooOld } from './haptics';
 import { isState, migrate, type Store } from './store';
-import { HapticOverlay } from './ui';
+import { HapticOverlay, Toggle } from './ui';
 
 export function SettingsView({ store, toast }: { store: Store; toast: (m: string) => void }) {
   const { state } = store;
@@ -83,6 +83,20 @@ export function SettingsView({ store, toast }: { store: Store; toast: (m: string
           }}>Fill empty weeks from template</button>
           <button className="btn" onClick={() => store.setWeeks(state.weeks + 4)}>Add 4 weeks</button>
         </div>
+      </section>
+
+      <section className="card">
+        <h2 className="section">🧋 Boba rule</h2>
+        <Toggle label="Track the boba rule" hint="Fewer workout days than the minimum means no boba the next week"
+          checked={!state.bobaOff} onChange={(v) => store.setBoba({ off: !v })} />
+        {!state.bobaOff && (
+          <label className="field inline">
+            <span>Workout days needed per week</span>
+            <select value={state.bobaMin ?? 3} onChange={(e) => store.setBoba({ min: Number(e.target.value) })} style={{ width: 'auto' }}>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        )}
       </section>
 
       <section className="card">

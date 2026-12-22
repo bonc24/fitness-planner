@@ -8,6 +8,8 @@ import { addDays, DAY_LONG, daysBetween, shortDate, timeRange, todayStr, weekRan
 import { FunPickSheet } from './FunPickSheet';
 import { HiitSheet } from './HiitSheet';
 import { DaySheet } from './DaySheet';
+import { BobaCard } from './BobaViews';
+import { BOBA_START, bobaMin, workoutDays } from './boba';
 import { ItemSheet } from './ItemSheet';
 import { canPlace, type Store } from './store';
 import { KIND_LABEL, type Item } from './types';
@@ -130,6 +132,8 @@ export function WeekView({ store, toast, week, setWeek }: {
         {week !== thisWeek && <button className="chip" onClick={() => setWeek(thisWeek)}>{today < state.startDate ? 'Week 1' : 'This week'}</button>}
       </div>
 
+      <BobaCard store={store} monday={monday} />
+
       {weekItems.length === 0 && (
         <div className="empty-week">
           <p>Nothing planned this week yet.</p>
@@ -147,7 +151,15 @@ export function WeekView({ store, toast, week, setWeek }: {
               blocked={!!dragging && !!canPlace(dragging, d)} extra={i === 0 ? weighPill : undefined}
               rest={restDays.has(d)} onMenu={() => setDayMenu(d)}
               onAdd={() => setAdding(d)} onEdit={setEditing} onPick={setPicking} onHiit={setHiit}
-              onToggle={(it) => store.toggleDone(it.id)} />
+              onToggle={(it) => {
+                // Heads-up when this check-off reaches the boba minimum for the week.
+                if (!it.done && !state.bobaOff && monday >= BOBA_START) {
+                  const before = workoutDays(state, monday);
+                  const after = before + (state.items.some((x) => x.done && x.date === it.date) ? 0 : 1);
+                  if (before < bobaMin(state) && after >= bobaMin(state)) toast('🧋 Boba earned for next week!');
+                }
+                store.toggleDone(it.id);
+              }} />
           ))}
         </div>
         <DragOverlay dropAnimation={null}>

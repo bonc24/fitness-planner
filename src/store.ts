@@ -188,6 +188,10 @@ export function useStore() {
       }),
     })),
 
+    setBoba: (p: { min?: number; off?: boolean }) => up((s) => ({
+      ...s, ...(p.min != null ? { bobaMin: p.min } : {}), ...(p.off != null ? { bobaOff: p.off } : {}),
+    })),
+
     markBackedUp: (date: string) => up((s) => ({ ...s, lastBackup: date })),
   };
   return api;

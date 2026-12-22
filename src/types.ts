@@ -85,6 +85,8 @@ export interface State {
   weighIns: WeighIn[];
   restDays?: string[]; // dates you've made a rest day (Sundays are rest by default)
   yearGoalLoss: number; // lb to lose over 2027
+  bobaMin?: number; // workout days needed per week to keep boba next week (default 3)
+  bobaOff?: boolean; // turn the boba rule off
   lastBackup?: string;
 }
 
