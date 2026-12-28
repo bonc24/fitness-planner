@@ -1,5 +1,5 @@
 export type Kind =
-  | 'lift' | 'cardio' | 'hiit' | 'badminton' | 'soulcycle'
+  | 'lift' | 'cardio' | 'hiit' | 'badminton' | 'soulcycle' | 'pt'
   | 'fun' | 'test' | 'race' | 'other';
 
 export interface Exercise {
@@ -73,7 +73,7 @@ export interface Video {
 }
 
 export interface State {
-  version: 3;
+  version: 4;
   startDate: string;
   weeks: number;
   items: Item[];
@@ -92,5 +92,5 @@ export interface State {
 
 export const KIND_LABEL: Record<Kind, string> = {
   lift: 'Lift', cardio: 'Cardio', hiit: 'HIIT', badminton: 'Badminton',
-  soulcycle: 'SoulCycle', fun: 'Fun pick', test: 'Fitness test', race: 'Race', other: 'Other',
+  soulcycle: 'SoulCycle', pt: 'Physical therapy', fun: 'Fun pick', test: 'Fitness test', race: 'Race', other: 'Other',
 };

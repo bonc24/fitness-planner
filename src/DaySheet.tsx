@@ -66,7 +66,7 @@ export function DaySheet({ store, toast, date, onClose }: {
               </div>
               <button className={'chip' + (to === undefined ? ' on' : '')} style={{ alignSelf: 'flex-start' }}
                 onClick={() => setTo(undefined)}>Don't move them</button>
-              <p className="muted small">Fixed items (🔒) and SoulCycle on a non-weekday stay where they are.</p>
+              <p className="muted small">Fixed items (🔒) stay where they are.</p>
             </div>
           ) : <p className="muted small">Nothing is planned on this day.</p>}
           {weeksLeft > 0 && (

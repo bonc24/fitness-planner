@@ -3,7 +3,7 @@
   --line: #e3ded5; --accent: #2f5d50; --accent-ink: #fff; --accent-soft: #e3eee9;
   --danger: #b3261e; --warn: #9a5b00; --chart: #1f8a68; --grid: #ece8e0;
   --k-lift: #2f5d50; --k-cardio: #3b7bbf; --k-hiit: #d0572e; --k-badminton: #c49a00;
-  --k-soulcycle: #c0407a; --k-fun: #7a5cc8; --k-test: #1f8a68; --k-race: #d0572e; --k-other: #8a8d8a;
+  --k-soulcycle: #c0407a; --k-pt: #14808c; --k-fun: #7a5cc8; --k-test: #1f8a68; --k-race: #d0572e; --k-other: #8a8d8a;
   --radius: 14px; --tab-h: 64px;
   color-scheme: light dark;
 }
@@ -13,7 +13,7 @@
     --line: #34373b; --accent: #7fc4ad; --accent-ink: #10201b; --accent-soft: #23352f;
     --danger: #ff8a80; --warn: #f2b45a; --chart: #2fb487; --grid: #2e3135;
     --k-lift: #7fc4ad; --k-cardio: #7fb2e8; --k-hiit: #f0906a; --k-badminton: #e2c04a;
-    --k-soulcycle: #ea84b0; --k-fun: #b29cf0; --k-test: #2fb487; --k-race: #f0906a; --k-other: #9a9d9a;
+    --k-soulcycle: #ea84b0; --k-pt: #5ccad6; --k-fun: #b29cf0; --k-test: #2fb487; --k-race: #f0906a; --k-other: #9a9d9a;
   }
 }
 * { box-sizing: border-box; }
@@ -82,7 +82,7 @@ main { padding: 0 14px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k-other); flex: none; }
 .k-lift .dot { background: var(--k-lift); } .k-cardio .dot { background: var(--k-cardio); }
 .k-hiit .dot { background: var(--k-hiit); } .k-badminton .dot { background: var(--k-badminton); }
-.k-soulcycle .dot { background: var(--k-soulcycle); } .k-fun .dot { background: var(--k-fun); }
+.k-soulcycle .dot { background: var(--k-soulcycle); } .k-pt .dot { background: var(--k-pt); } .k-fun .dot { background: var(--k-fun); }
 .k-test .dot { background: var(--k-test); } .k-race .dot { background: var(--k-race); border-radius: 2px; }
 .handle { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; color: var(--muted); touch-action: none; border-radius: 8px; flex: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .handle:active { background: var(--surface-2); }

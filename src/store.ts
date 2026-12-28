@@ -50,23 +50,29 @@ export function migrate(input: State): State {
     });
     s.version = 3;
   }
+  if (s.version === 3) {
+    // Badminton and SoulCycle can go on any day now.
+    s.items = s.items.map((i) => {
+      if (i.kind === 'badminton' && i.fixed) { const { fixed: _f, ...rest } = i; return rest; }
+      if (i.kind === 'soulcycle' && i.notes?.includes('Never Wednesday')) { const { notes: _n, ...rest } = i; return rest; }
+      return i;
+    });
+    if (!s.funPicks.includes('Physical therapy')) s.funPicks = [...s.funPicks, 'Physical therapy'];
+    s.version = 4;
+  }
   return s as State;
 }
 
 export function isState(s: unknown): s is State {
   const x = s as Omit<State, 'version'> & { version: number };
-  return !!x && [1, 2, 3].includes(x.version) && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
+  return !!x && [1, 2, 3, 4].includes(x.version) && Array.isArray(x.items) && Array.isArray(x.funPicks) &&
     Array.isArray(x.tests) && Array.isArray(x.results) && Array.isArray(x.milestones) &&
     typeof x.startDate === 'string';
 }
 
-/** SoulCycle may sit on any weekday except Wednesday. */
-export function canPlace(item: Pick<Item, 'kind'>, date: string): string | null {
-  if (item.kind === 'soulcycle') {
-    const i = dayIndex(date);
-    if (i === 2) return 'SoulCycle never goes on Wednesday.';
-    if (i > 4) return 'SoulCycle stays on a weekday.';
-  }
+/** Day rules for moving items. None right now: every workout can go on any day.
+ *  Return a message to block a move. */
+export function canPlace(_item: Pick<Item, 'kind'>, _date: string): string | null {
   return null;
 }
 

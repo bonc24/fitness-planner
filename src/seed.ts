@@ -35,8 +35,8 @@ export function templateWeek(monday: string, plan: WeekPlan = {}): Item[] {
     out.push(mk(d(0), 1, 'cardio', 'Easy cardio, 10–15 min', { notes: CARDIO_NOTE }));
   }
   out.push(mk(d(1), 0, 'fun', plan.fun ?? ''));
-  out.push(mk(d(2), 0, 'badminton', 'Badminton', { fixed: true }));
-  out.push(mk(d(3), 0, 'soulcycle', 'SoulCycle', { notes: 'Can move to Mon, Tue, Thu or Fri. Never Wednesday.' }));
+  out.push(mk(d(2), 0, 'badminton', 'Badminton'));
+  out.push(mk(d(3), 0, 'soulcycle', 'SoulCycle'));
   out.push(mk(d(4), 0, 'fun', '', { optional: true }));
   if (plan.travel) {
     out.push(mk(d(5), 0, 'lift', '20-minute bodyweight circuit', { notes: 'Travel week: no gym needed.' }));
@@ -126,7 +126,7 @@ export const DEFAULT_FUN_PICKS = [
   'Chelsea Piers class', "Barry's", 'F45', 'HIIT: growingannanas (YouTube)', 'Boxing or kickboxing',
   'Trampoline class', 'Bouldering Project Brooklyn', 'Barre', 'Hot yoga', 'Yoga video', 'Lap swimming',
   'Rowing class', 'Turf circuit class', 'Prospect Park run club', 'Easy run (up to 3 miles)',
-  'Long walk', 'Bike ride', 'Hike', 'Pickleball', 'Tennis',
+  'Long walk', 'Bike ride', 'Hike', 'Pickleball', 'Tennis', 'Physical therapy',
 ];
 
 const yt = (q: string) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
@@ -160,7 +160,7 @@ export const DEFAULT_TESTS: TestDef[] = [
 
 export function seedState(): State {
   return {
-    version: 3,
+    version: 4,
     startDate: START,
     weeks: WEEKS,
     items: seedItems(),
